@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday - Thank You</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 50px;
+            animation: fadeInDown 1.5s ease-out;
+        }
+
+        .birthday-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            display: block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, #ffeaa7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Memory rows - photo + message side by side */
+        .memory-row {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin: 30px 0;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.8s ease-out;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .memory-row.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .memory-row:hover {
+            transform: translateY(-5px) scale(1.01);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Alternate layout: even rows flip photo to right */
+        .memory-row:nth-child(even) {
+            flex-direction: row-reverse;
+            text-align: right;
+        }
+
+        .memory-row:nth-child(even) .memory-text {
+            text-align: right;
+        }
+
+        /* Photo side */
+        .memory-photo {
+            flex: 0 0 200px;
+            height: 200px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .memory-photo:hover {
+            transform: scale(1.05);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+        .memory-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .memory-photo:hover img {
+            transform: scale(1.1);
+        }
+
+        .memory-photo .placeholder-icon {
+            font-size: 3rem;
+            opacity: 0.5;
+        }
+
+        .memory-photo .placeholder-label {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            opacity: 0.7;
+            background: rgba(0,0,0,0.4);
+            padding: 3px 10px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        /* Text side */
+        .memory-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .memory-text h2 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: #ffeaa7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .memory-row:nth-child(even) .memory-text h2 {
+            justify-content: flex-end;
+        }
+
+        .memory-text p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        /* Instructions */
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            font-size: 0.9rem;
+            text-align: left;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .instructions code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-family: monospace;
+            color: #ffeaa7;
+        }
+
+        /* Surprise button */
+        .surprise-btn {
+            margin-top: 40px;
+            padding: 18px 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #764ba2;
+            background: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .surprise-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.3);
+        }
+
+        /* Hidden message */
+        .hidden-message {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 1s ease-out, opacity 1s ease-out;
+            opacity: 0;
+            margin-top: 30px;
+        }
+
+        .hidden-message.show {
+            max-height: 500px;
+            opacity: 1;
+        }
+
+        .hidden-message .message-box {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .hidden-message h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #ffeaa7;
+        }
+
+        .hidden-message p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        /* Hearts */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            animation: heartFloat 4s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes heartFloat {
+            0% { transform: translateY(0) scale(0); opacity: 1; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 85%;
+            max-height: 75vh;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 40px;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            transform: scale(1.2);
+        }
+
+        .lightbox-nav {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .lightbox-nav button {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-nav button:hover {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.1);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            h1 { font-size: 2.5rem; }
+
+            .memory-row,
+            .memory-row:nth-child(even) {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .memory-text,
+            .memory-row:nth-child(even) .memory-text {
+                text-align: center;
+            }
+
+            .memory-text h2,
+            .memory-row:nth-child(even) .memory-text h2 {
+                justify-content: center;
+            }
+
+            .memory-photo {
+                flex: 0 0 180px;
+                width: 180px;
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="hearts-container" id="hearts"></div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+        <button class="lightbox-close" id="lightbox-close" aria-label="Close lightbox">&times;</button>
+        <img src="" alt="" id="lightbox-img">
+        <div class="lightbox-nav">
+            <button id="lightbox-prev" aria-label="Previous photo">&#10094; Prev</button>
+            <button id="lightbox-next" aria-label="Next photo">Next &#10095;</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Happy Birthday አበባዬ!</h1>
+            <p class="subtitle">ትንሽ ልሞካክር በሚለው ነው እንዳትታዘቢኝ እሺ ሰው ባለው ነው ክክክክክ</p>
+        </div>
+
+        <!-- Memory 1: Photo left, text right -->
+        <div class="memory-row" data-delay="0">
+            <div class="memory-photo" data-index="0" tabindex="0">
+                <img src="images/g1.jpg" alt="Memory 1" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=placeholder-icon>📷</span><span class=placeholder-label>photo1.jpg</span>';">
+            </div>
+            <div class="memory-text">
+                <h2>ሃይይይይይ</h2>
+                <p>እስኪ ፈገግ በይ ገሊላዊት ቴዎድሮስ እጭጭጭ</p>
+            </div>
+        </div>
+
+        <!-- Memory 2: Photo right, text left -->
+        <div class="memory-row" data-delay="200">
+            <div class="memory-photo" data-index="1" tabindex="0">
+                <img src="images/g2.jpg" alt="Memory 2" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=placeholder-icon>📷</span><span class=placeholder-label>photo2.jpg</span>';">
+            </div>
+            <div class="memory-text">
+                <h2>አማማማማማንንንን ነው ወይይይይይይ</h2>
+                <p>ስላወኩሽ ደስተኛ ነኝ የኔ አበባ😍 መልካም ልደት
+enqan taweldshilng malakam lidat anci kaws😝😝</p>
+            </div>
+        </div>
+
+        <!-- Memory 3: Photo left, text right -->
+        <div class="memory-row" data-delay="400">
+            <div class="memory-photo" data-index="2" tabindex="0">
+                <img src="images/g3.jpg" alt="Memory 3" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=placeholder-icon>📷</span><span class=placeholder-label>photo3.jpg</span>';">
+            </div>
+            <div class="memory-text">
+                <h2><span>😊</span> ለትዝታሽ</h2>
+                <p>
+ሳንተዋወቅ አመንሺኝ<br>
+ስሜን ብቻ ተያዥ አርገሽ<br>
+በግብዣ ስም ተደራርሰን<br
+ትዝታ ሆንሽ ሳለ 'ነገሽ' ‹br>
+ግጥም መሆኑ ነው</p>
+            </div>
+        </div>
+
+        <!-- Memory 4: Photo right, text left -->
+        <div class="memory-row" data-delay="600">
+            <div class="memory-photo" data-index="3" tabindex="0">
+                <img src="images/g4.jpg" alt="Memory 4" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=placeholder-icon>📷</span><span class=placeholder-label>photo4.jpg</span>';">
+            </div>
+            <div class="memory-text">
+                <h2>ደግነትሽን....</h2>
+                <p>ለችግሬ ፈልጌ አጥቼሽ አላውቅም። ከመጥፋትሽ ጋር ታዝቤሽም አላውቅም። ስላወኩሽ ደስተኛ ነኝ ገሉ</p>
+            </div>
+        </div>
+
+        <!-- Memory 5: Photo left, text right -->
+        <div class="memory-row" data-delay="800">
+            <div class="memory-photo" data-index="4" tabindex="0">
+                <img src="images/g5.jpg" alt="Memory 5" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=placeholder-icon>📷</span><span class=placeholder-label>photo5.jpg</span>';">
+            </div>
+            <div class="memory-text">
+                <h2>አንቺነትሽን...</h2>
+                <p>ውስብስብ ብትሆኚም አንቺን መረዳት አይከብድም። ድብቅ ነሽ በጣም። ብዙ ነገር ብትሆኚም ሰው ማያልፈውን ያለፍሽ ጠንካራ ሴት ነሽ። እኔም ስም ጥራ ቢሉኝ "ገሊላዊት" እላለሁ።</p>
+            </div>
+        </div>
+
+        <!-- Memory 6: Photo right, text left -->
+        <div class="memory-row" data-delay="1000">
+            <div class="memory-photo" data-index="5" tabindex="0">
+                <img src="images/g6.jpg" alt="Memory 6" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=placeholder-icon>📷</span><span class=placeholder-label>photo6.jpg</span>';">
+            </div>
+            <div class="memory-text">
+                <h2>ለወደፊቱ....</h2>
+                <p>ሚካኤል ረድቶሽ ያሰብሺው ተሳክቶ፤ የጠመመው ቀንቶ ሁሉም ተስተካክሎ ደስታሽን ያሳየኝ
+
+ቶሎ ካለፈልሽ 0941604836 አመት ያዝልቅሽ 🙂😐😂😂
+እንዳትረሺኝ😒</p>
+            </div>
+        </div>
+
+        <button class="surprise-btn" id="surpriseBtn"><h3>በመጨረሻም....</h3></button>
+
+        <div class="hidden-message" id="hiddenMessage">
+            <div class="message-box">
+                <p>እውሽሽሽሽሽ.. ስንት ዓመትሽ ነው ገሉዬ ? ሀያ ዓመት ከግማሽ ነው? ወይስ ከሩብ ነው! የኔ ድምፃም እና የኔ መለሎ የኔ ድምቡሽቡሽ
+
+እንኳን ተወልደሽ አወቅሺኝ 🙂‍ባታውቂኝ ምን ይውጥሽ ነበር😒 ቅቅቅቅ 
+የኔ ውሀ😍</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>💜 ስወድሽሽ እኮ</p>
+        </div>
+    </div>
+
+    <script>
+        const photoFiles = ['images/g1.jpg', 'images/g2.jpg', 'images/g3.jpg', 'images/g4.jpg', 'images/g5.jpg', 'images/g6.jpg'];
+        let currentPhotoIndex = 0;
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                const size = (Math.random() * 8 + 4) + 'px';
+                p.style.width = p.style.height = size;
+                container.appendChild(p);
+            }
+        }
+
+        function openLightbox(index) {
+            currentPhotoIndex = index;
+            const img = document.getElementById('lightbox-img');
+            img.src = photoFiles[index] || '';
+            img.alt = photoFiles[index] ? `Photo ${index + 1}` : 'Photo';
+            const lb = document.getElementById('lightbox');
+            lb.classList.add('active');
+            lb.setAttribute('aria-hidden', 'false');
+            document.getElementById('lightbox-close').focus();
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox');
+            lb.classList.remove('active');
+            lb.setAttribute('aria-hidden', 'true');
+            const photo = document.querySelectorAll('.memory-photo')[currentPhotoIndex];
+            if (photo) photo.focus();
+        }
+
+        function nextPhoto() {
+            currentPhotoIndex = (currentPhotoIndex + 1) % photoFiles.length;
+            const img = document.getElementById('lightbox-img');
+            img.src = photoFiles[currentPhotoIndex];
+            img.alt = `Photo ${currentPhotoIndex + 1}`;
+        }
+
+        function prevPhoto() {
+            currentPhotoIndex = (currentPhotoIndex - 1 + photoFiles.length) % photoFiles.length;
+            const img = document.getElementById('lightbox-img');
+            img.src = photoFiles[currentPhotoIndex];
+            img.alt = `Photo ${currentPhotoIndex + 1}`;
+        }
+
+        document.getElementById('lightbox').addEventListener('click', function(e) {
+            if (e.target === this) closeLightbox();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            const lb = document.getElementById('lightbox');
+            if (!lb.classList.contains('active')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') nextPhoto();
+            if (e.key === 'ArrowLeft') prevPhoto();
+        });
+
+        function setupScrollAnimations() {
+            const rows = document.querySelectorAll('.memory-row');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const delay = parseInt(entry.target.getAttribute('data-delay')) || 0;
+                        setTimeout(() => entry.target.classList.add('visible'), delay);
+                    }
+                });
+            }, { threshold: 0.1 });
+            rows.forEach(row => observer.observe(row));
+        }
+
+        function revealSurprise() {
+            const msg = document.getElementById('hiddenMessage');
+            const hearts = document.getElementById('hearts');
+            msg.classList.toggle('show');
+
+            const emojis = ['❤️', '💖', '💕', '💗', '💝', '💘'];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const h = document.createElement('div');
+                    h.className = 'heart';
+                    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    h.style.left = Math.random() * 100 + '%';
+                    h.style.top = '100%';
+                    h.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                    hearts.appendChild(h);
+                    setTimeout(() => h.remove(), 4000);
+                }, i * 100);
+            }
+        }
+
+        // Attach accessible handlers to photo tiles
+        document.querySelectorAll('.memory-photo').forEach((el, i) => {
+            el.addEventListener('click', () => openLightbox(i));
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(i); }
+            });
+        });
+
+        // Lightbox controls
+        const lbNext = document.getElementById('lightbox-next');
+        const lbPrev = document.getElementById('lightbox-prev');
+        const lbClose = document.getElementById('lightbox-close');
+        if (lbNext) lbNext.addEventListener('click', nextPhoto);
+        if (lbPrev) lbPrev.addEventListener('click', prevPhoto);
+        if (lbClose) lbClose.addEventListener('click', closeLightbox);
+
+        // Surprise button
+        const surpriseBtn = document.getElementById('surpriseBtn');
+        if (surpriseBtn) surpriseBtn.addEventListener('click', revealSurprise);
+
+        createParticles();
+        setupScrollAnimations();
+
+        setTimeout(() => {
+            document.querySelectorAll('.memory-row').forEach((row, i) => {
+                setTimeout(() => row.classList.add('visible'), i * 200);
+            });
+        }, 500);
+    </script>
+</body>
+</html>
